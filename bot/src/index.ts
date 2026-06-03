@@ -1,0 +1,296 @@
+import "dotenv/config";
+import { config } from "dotenv";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Chat } from "chat";
+import { ChatManager } from "./chat-manager.js";
+import { askGemini } from "./ask-gemini.js";
+import {
+  aiQuestionUsageMessage,
+  extractAiQuestion,
+  handleCommand,
+  helpMessage,
+} from "./commands.js";
+import { BodyTooLargeError, jsonResponse, readBody, safeErrorMessage } from "./http-utils.js";
+import { validateEnv } from "./validate-env.js";
+import { WebhookBuffer } from "./webhook-buffer.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+config({ path: resolve(__dirname, "../../.env") });
+
+const PORT = Number(process.env.BOT_PORT || 3001);
+
+function stripMention(text: string): string {
+  return text.replace(/<at>.*?<\/at>/gi, "").trim();
+}
+
+async function processMessage(thread: import("chat").Thread, text: string): Promise<void> {
+  const question = stripMention(text || "").trim();
+
+  if (!question) {
+    await thread.post(helpMessage());
+    return;
+  }
+
+  try {
+    const aiQuestion = extractAiQuestion(question);
+    if (aiQuestion !== null) {
+      if (!aiQuestion) {
+        await thread.post(aiQuestionUsageMessage());
+        return;
+      }
+
+      const response = await askGemini(aiQuestion);
+      await thread.post({ markdown: response });
+      return;
+    }
+
+    const response = handleCommand(question);
+    if (response) {
+      await thread.post(response);
+    } else {
+      await thread.post(helpMessage());
+    }
+  } catch (err) {
+    console.error("Handler error:", safeErrorMessage(err));
+    await thread.post("Sorry, something went wrong. Please try again.");
+  }
+}
+
+function registerHandlers(bot: Chat): void {
+  bot.onNewMention(async (thread, message) => {
+    console.log(`[@mention] ${message.text} (from ${thread.id})`);
+    await thread.subscribe();
+    await processMessage(thread, message.text || "");
+  });
+
+  bot.onSubscribedMessage(async (thread, message) => {
+    console.log(`[subscribed] ${message.text} (in ${thread.id})`);
+    await processMessage(thread, message.text || "");
+  });
+}
+
+async function registerTeamsFromEnvIfPresent(chatManager: ChatManager): Promise<boolean> {
+  const teamsAppId = process.env.TEAMS_APP_ID;
+  const teamsAppPassword = process.env.TEAMS_APP_PASSWORD;
+  if (!teamsAppId || !teamsAppPassword) return false;
+
+  const teamsAppTenantId = process.env.TEAMS_APP_TENANT_ID;
+  const appType = teamsAppTenantId ? "SingleTenant" : "MultiTenant";
+  console.log(`Registering Teams adapter from .env credentials (${appType})`);
+
+  await chatManager.register("teams", {
+    appId: teamsAppId,
+    appPassword: teamsAppPassword,
+    ...(teamsAppTenantId ? { appTenantId: teamsAppTenantId, appType } : {}),
+  });
+  return true;
+}
+
+async function handleConnectionWebhook(
+  req: IncomingMessage,
+  res: ServerResponse,
+  chatManager: ChatManager,
+  port: number,
+  connectionId: string,
+): Promise<void> {
+  try {
+    const bot = chatManager.getCurrentBot();
+    if (!bot) {
+      jsonResponse(res, 503, { error: "Bot not initialized — adapter sync in progress" });
+      return;
+    }
+
+    const compositeKey = chatManager.getCompositeKeyForConnection(connectionId);
+    if (!compositeKey) {
+      jsonResponse(res, 404, { error: `Connection ${connectionId} not found` });
+      return;
+    }
+
+    let body: string;
+    try {
+      body = await readBody(req);
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) {
+        jsonResponse(res, 500, { error: "Request body too large" });
+        return;
+      }
+      throw err;
+    }
+
+    const webReq = new Request(`http://localhost:${port}${req.url}`, {
+      method: req.method,
+      headers: req.headers as HeadersInit,
+      body,
+    });
+
+    const webhooks = bot.webhooks as Record<string, (req: Request) => Promise<Response>>;
+    const handler = webhooks[compositeKey];
+    if (typeof handler !== "function") {
+      jsonResponse(res, 404, { error: "No webhook handler for connection" });
+      return;
+    }
+
+    const webRes = await handler(webReq);
+    res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
+    res.end(Buffer.from(await webRes.arrayBuffer()));
+  } catch (err) {
+    console.error("Connection webhook error: %s", safeErrorMessage(err));
+    if (!res.headersSent) {
+      jsonResponse(res, 500, { error: "Internal Server Error" });
+    }
+  }
+}
+
+async function handlePlatformWebhook(
+  req: IncomingMessage,
+  res: ServerResponse,
+  chatManager: ChatManager,
+  port: number,
+  platform: string,
+): Promise<void> {
+  try {
+    const bot = chatManager.getCurrentBot();
+    if (!bot) {
+      jsonResponse(res, 503, { error: "Bot not initialized — adapter sync in progress" });
+      return;
+    }
+
+    const adapters = chatManager.getAdaptersByPlatform(platform);
+    if (adapters.length === 0) {
+      jsonResponse(res, 404, { error: `${platform} adapter not connected` });
+      return;
+    }
+
+    let body: string;
+    try {
+      body = await readBody(req);
+    } catch (err) {
+      if (err instanceof BodyTooLargeError) {
+        jsonResponse(res, 500, { error: "Request body too large" });
+        return;
+      }
+      throw err;
+    }
+
+    let lastResponse: Response | null = null;
+
+    for (const { compositeKey } of adapters) {
+      const webReq = new Request(`http://localhost:${port}${req.url}`, {
+        method: req.method,
+        headers: req.headers as HeadersInit,
+        body,
+      });
+
+      const webhooks = bot.webhooks as Record<string, (req: Request) => Promise<Response>>;
+      if (typeof webhooks[compositeKey] !== "function") continue;
+
+      const webRes = await webhooks[compositeKey](webReq);
+      lastResponse = webRes;
+
+      if (webRes.status < 400) {
+        console.log(`Webhook handled by connection (${compositeKey})`);
+        res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
+        res.end(Buffer.from(await webRes.arrayBuffer()));
+        return;
+      }
+    }
+
+    if (lastResponse) {
+      res.writeHead(lastResponse.status, Object.fromEntries(lastResponse.headers.entries()));
+      res.end(Buffer.from(await lastResponse.arrayBuffer()));
+    } else {
+      jsonResponse(res, 404, { error: "No webhook handler available" });
+    }
+  } catch (err) {
+    console.error("Platform webhook error:", safeErrorMessage(err));
+    if (!res.headersSent) {
+      jsonResponse(res, 500, { error: "Internal Server Error" });
+    }
+  }
+}
+
+function startServer(chatManager: ChatManager): void {
+  const webhookBuffer = new WebhookBuffer(chatManager);
+
+  chatManager.onRebuildComplete(() => {
+    void webhookBuffer.drain((req, res) => handleWebhookRequest(req, res, chatManager));
+  });
+
+  async function handleWebhookRequest(
+    req: IncomingMessage,
+    res: ServerResponse,
+    manager: ChatManager,
+  ): Promise<void> {
+    const connWebhookMatch = req.method === "POST" && req.url?.match(/^\/api\/webhooks\/([^/]+)$/);
+    if (connWebhookMatch) {
+      await handleConnectionWebhook(req, res, manager, PORT, connWebhookMatch[1]);
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/api/teams") {
+      await handlePlatformWebhook(req, res, manager, PORT, "teams");
+      return;
+    }
+
+    jsonResponse(res, 404, { error: "Not found" });
+  }
+
+  const server = createServer(async (req, res) => {
+    if (req.method === "GET" && req.url === "/health") {
+      const transitioning = chatManager.isTransitioning();
+      const status = transitioning ? 503 : 200;
+      jsonResponse(res, status, {
+        ok: !transitioning,
+        uptime: process.uptime(),
+        memory: process.memoryUsage(),
+        adapters: chatManager.getAdaptersByPlatform("teams").map((a) => a.compositeKey),
+      });
+      return;
+    }
+
+    if (webhookBuffer.shouldBuffer()) {
+      await webhookBuffer.enqueue(req, res);
+      return;
+    }
+
+    await handleWebhookRequest(req, res, chatManager);
+  });
+
+  server.listen(PORT, () => {
+    console.log(`Bot listening on http://localhost:${PORT}`);
+    console.log(`Health:             GET  http://localhost:${PORT}/health`);
+    console.log(`Connection webhook: POST http://localhost:${PORT}/api/webhooks/{connectionId}`);
+    console.log(`Legacy Teams:       POST http://localhost:${PORT}/api/teams`);
+  });
+
+  const shutdown = async (): Promise<void> => {
+    console.log("Shutting down...");
+    await chatManager.shutdown();
+    server.close(() => process.exit(0));
+  };
+
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+}
+
+async function main(): Promise<void> {
+  validateEnv();
+  console.log("Initializing Chat SDK demo bot...");
+
+  const chatManager = new ChatManager(registerHandlers);
+  await registerTeamsFromEnvIfPresent(chatManager);
+
+  if (chatManager.getAdaptersByPlatform("teams").length === 0) {
+    console.warn("No Teams adapter registered. Set TEAMS_APP_ID and TEAMS_APP_PASSWORD in .env");
+  }
+
+  startServer(chatManager);
+  console.log("Bot service ready");
+}
+
+main().catch((err: unknown) => {
+  console.error("Fatal error:", safeErrorMessage(err));
+  process.exit(1);
+});

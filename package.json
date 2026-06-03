@@ -1,0 +1,11 @@
+{
+  "name": "chat-sdk-demo-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Microsoft Teams bot using Chat SDK",
+  "scripts": {
+    "dev": "pnpm --dir bot dev",
+    "build": "pnpm --dir bot build",
+    "start": "pnpm --dir bot start"
+  }
+}

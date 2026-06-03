@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.25",
+  "version": "1.0.0",
+  "id": "66280e96-e869-41d3-a057-981aaec38523",
+  "packageName": "com.demo.chatsdkbot",
+  "developer": {
+    "name": "Chat SDK Demo",
+    "websiteUrl": "https://localhost",
+    "privacyUrl": "https://localhost/privacy",
+    "termsOfUseUrl": "https://localhost/terms"
+  },
+  "name": {
+    "short": "Demo Bot",
+    "full": "Chat SDK Demo Bot"
+  },
+  "description": {
+    "short": "Minimal Teams bot using Chat SDK",
+    "full": "A minimal Microsoft Teams bot that validates Chat SDK integration with simple commands."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#5B4ECC",
+  "bots": [
+    {
+      "botId": "5e9a7e6b-00ce-4710-8ba6-07a9b1414a9d0",
+      "scopes": ["personal", "team", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "validDomains": ["*.botframework.com"]
+}

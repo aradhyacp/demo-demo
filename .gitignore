@@ -1,0 +1,24 @@
+/node_modules
+.pnpm-store
+
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# editor and OS noise
+.DS_Store
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# build and cache output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+/internal_docs
