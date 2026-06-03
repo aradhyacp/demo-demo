@@ -3,15 +3,10 @@ import { config } from "dotenv";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Chat } from "chat";
+import { StreamingPlan, type Chat } from "chat";
 import { ChatManager } from "./chat-manager.js";
-import { askGemini } from "./ask-gemini.js";
-import {
-  aiQuestionUsageMessage,
-  extractAiQuestion,
-  handleCommand,
-  helpMessage,
-} from "./commands.js";
+import { streamRaison } from "./ask-raison.js";
+import { helpMessage } from "./commands.js";
 import { BodyTooLargeError, jsonResponse, readBody, safeErrorMessage } from "./http-utils.js";
 import { validateEnv } from "./validate-env.js";
 import { WebhookBuffer } from "./webhook-buffer.js";
@@ -25,48 +20,59 @@ function stripMention(text: string): string {
   return text.replace(/<at>.*?<\/at>/gi, "").trim();
 }
 
+// Decodes the channel/serviceUrl from a Teams threadId ("teams:<b64conv>:<b64url>").
+// Lets us see at a glance whether a message arrived via real Teams
+// (smba.trafficmanager.net) or the Azure "Test in Web Chat" pane
+// (webchat.botframework.com) — replies only deliver for the former.
+function decodeServiceUrl(threadId: string): string {
+  try {
+    const seg = threadId.split(":")[2];
+    return seg ? Buffer.from(seg, "base64url").toString("utf8") : "?";
+  } catch {
+    return "?";
+  }
+}
+
 async function processMessage(thread: import("chat").Thread, text: string): Promise<void> {
+  // Remove the Teams @mention tag; everything else is sent to Raison as-is.
   const question = stripMention(text || "").trim();
 
+  // Empty mention (just "@Raison" with no text) → short intro.
   if (!question) {
     await thread.post(helpMessage());
     return;
   }
 
   try {
-    const aiQuestion = extractAiQuestion(question);
-    if (aiQuestion !== null) {
-      if (!aiQuestion) {
-        await thread.post(aiQuestionUsageMessage());
-        return;
-      }
+    // Native typing indicator during the brief prompt-prefill before the first
+    // token. No interim message — nothing left behind in the chat.
+    void thread.startTyping().catch(() => {});
 
-      const response = await askGemini(aiQuestion);
-      await thread.post({ markdown: response });
-      return;
-    }
-
-    const response = handleCommand(question);
-    if (response) {
-      await thread.post(response);
-    } else {
-      await thread.post(helpMessage());
-    }
+    // Every message — including "hi" — goes straight to the AI, verbatim.
+    // Stream the answer: native token-by-token streaming in Teams 1:1 chats,
+    // graceful single-message fallback elsewhere.
+    await thread.post(new StreamingPlan(streamRaison(question)));
   } catch (err) {
     console.error("Handler error:", safeErrorMessage(err));
-    await thread.post("Sorry, something went wrong. Please try again.");
+    // The apology can itself fail (e.g. replying to a Web Chat conversation that
+    // this Teams adapter can't post to). Swallow that to avoid a second error dump.
+    try {
+      await thread.post("Sorry, something went wrong. Please try again.");
+    } catch {
+      /* ignore secondary delivery failure */
+    }
   }
 }
 
 function registerHandlers(bot: Chat): void {
   bot.onNewMention(async (thread, message) => {
-    console.log(`[@mention] ${message.text} (from ${thread.id})`);
+    console.log(`[@mention] "${message.text}" via ${decodeServiceUrl(thread.id)}`);
     await thread.subscribe();
     await processMessage(thread, message.text || "");
   });
 
   bot.onSubscribedMessage(async (thread, message) => {
-    console.log(`[subscribed] ${message.text} (in ${thread.id})`);
+    console.log(`[subscribed] "${message.text}" via ${decodeServiceUrl(thread.id)}`);
     await processMessage(thread, message.text || "");
   });
 }
@@ -259,7 +265,7 @@ function startServer(chatManager: ChatManager): void {
   });
 
   server.listen(PORT, () => {
-    console.log(`Bot listening on http://localhost:${PORT}`);
+    console.log(`Raison listening on http://localhost:${PORT}`);
     console.log(`Health:             GET  http://localhost:${PORT}/health`);
     console.log(`Connection webhook: POST http://localhost:${PORT}/api/webhooks/{connectionId}`);
     console.log(`Legacy Teams:       POST http://localhost:${PORT}/api/teams`);
@@ -277,7 +283,7 @@ function startServer(chatManager: ChatManager): void {
 
 async function main(): Promise<void> {
   validateEnv();
-  console.log("Initializing Chat SDK demo bot...");
+  console.log("Initializing Raison...");
 
   const chatManager = new ChatManager(registerHandlers);
   await registerTeamsFromEnvIfPresent(chatManager);
@@ -287,7 +293,7 @@ async function main(): Promise<void> {
   }
 
   startServer(chatManager);
-  console.log("Bot service ready");
+  console.log("Raison service ready");
 }
 
 main().catch((err: unknown) => {

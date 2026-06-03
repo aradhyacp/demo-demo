@@ -7,5 +7,8 @@
     "dev": "pnpm --dir bot dev",
     "build": "pnpm --dir bot build",
     "start": "pnpm --dir bot start"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }
