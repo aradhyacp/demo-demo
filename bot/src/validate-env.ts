@@ -10,8 +10,14 @@ export function validateEnv(): void {
   if (!process.env.TEAMS_APP_TENANT_ID) {
     warnings.push("TEAMS_APP_TENANT_ID is not set — SingleTenant token mint may fail");
   }
-  if (!process.env.GEMINI_API_KEY) {
-    warnings.push("GEMINI_API_KEY is not set — AI question commands will fail");
+  if (!process.env.AZURE_FOUNDRY_API_KEY_FR) {
+    warnings.push("AZURE_FOUNDRY_API_KEY_FR is not set — AI question commands will fail");
+  }
+  if (!process.env.AZURE_FOUNDRY_RESOURCE_NAME_FR) {
+    warnings.push("AZURE_FOUNDRY_RESOURCE_NAME_FR is not set — AI question commands will fail");
+  }
+  if (!process.env.AZURE_OPENAI_GPT_4_1) {
+    warnings.push("AZURE_OPENAI_GPT_4_1 is not set — AI question commands will fail");
   }
 
   for (const warning of warnings) {

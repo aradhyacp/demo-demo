@@ -1,69 +1,10 @@
-const MARKDOWN_RESPONSE = `# Markdown Test
-
-**Bold**
-
-*Italic*
-
-* Item 1
-* Item 2
-
-\`inline code\`
-
-> Block quote`;
-
-export function extractAiQuestion(text: string): string | null | undefined {
-  const trimmed = text.trim();
-
-  const bangMatch = trimmed.match(/^!bot\s+question\s+(.+)$/is);
-  if (bangMatch) {
-    return bangMatch[1].trim();
-  }
-
-  const mentionMatch = trimmed.match(/^question\s+(.+)$/is);
-  if (mentionMatch) {
-    return mentionMatch[1].trim();
-  }
-
-  if (/^(!bot\s+)?question$/i.test(trimmed)) {
-    return "";
-  }
-
-  return null;
-}
-
-export function handleCommand(text: string): string | null {
-  const normalized = text.trim().toLowerCase();
-
-  switch (normalized) {
-    case "hi":
-      return "Hello 👋";
-    case "hello":
-      return "Hi there 👋";
-    case "ping":
-      return "pong";
-    case "markdown":
-      return MARKDOWN_RESPONSE;
-    default:
-      return null;
-  }
-}
-
-export function aiQuestionUsageMessage(): string {
-  return [
-    "Ask the negotiation agent a question:",
-    "• @bot question <your question>",
-    "• !bot question <your question>",
-  ].join("\n");
-}
-
+// Shown only when someone @mentions Raison with no actual text.
 export function helpMessage(): string {
   return [
-    "Try one of these commands:",
-    "• hi",
-    "• hello",
-    "• ping",
-    "• markdown",
-    "• @bot question <your question>",
-    "• !bot question <your question>",
+    "👋 Hi, I'm **Raison**. I can help you with two things:",
+    "• **The Negotiation course** — ask me anything and I'll guide you Socratically.",
+    "• **Studying abroad / ISCOM mobility** — Erasmus, deadlines, documents, and more.",
+    "",
+    "Just type your question in plain language — no commands needed.",
   ].join("\n");
 }
