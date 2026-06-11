@@ -89,94 +89,90 @@ The prevalence of negotiation grows with pluralistic democracy and economic inte
 > *"In politics we call it democracy, in economics the free market, in justice the rule of law; in all its varying manifestations the most common process used to achieve voluntary consent is what we call negotiation."*
 `;
 
-const STUDYING_ABROAD_KNOWLEDGE_BASE = `# Semestre à l'étranger — FAQ
+const WORK_STUDY_KNOWLEDGE_BASE = `# Pourquoi Choisir l'Alternance dès la 2ème Année ?
 
-## Quand puis-je partir ?
-
-La mobilité académique a lieu en **3ème année**, selon le calendrier de ta spécialisation :
-
-- Cours de 3ème année au **second semestre** → mobilité au **semestre 5** (septembre – décembre)
-- Cours de 3ème année au **premier semestre** → mobilité au **semestre 6** (février – juin)
+*Publié le 19/05/2026 — [ynov.com](https://www.ynov.com/guides/alternance-des-la-deuxieme-annee-avantages)*
 
 ---
 
-## Quelle est la timeline pour candidater ?
+## Pourquoi choisir l'alternance dès la 2ème année ?
 
-> La timeline est la même que tu sois en 2ème année à l'ISCOM ou que tu rejoignes en 3ème année (dans ce cas, tu postules pendant l'été qui précède ta rentrée).
-
-### Phase 1 — Pré-sélection ISCOM
-
-| Période | Étape |
-|---|---|
-| Octobre – novembre | Réunions d'information et sessions Q/R : programmes, destinations, partenaires, modalités de sélection |
-| Décembre – janvier | Appel à candidatures pour un semestre en mobilité académique |
-| Février – mars | Analyse des candidatures et commission de sélection ISCOM |
-| Avril | Annonce des résultats *(process itératif)* |
-
-### Phase 2 — Confirmation par l'université partenaire
-
-Selon ton semestre de mobilité, deux calendriers s'appliquent :
-
-| Étape | Mobilité au S1 *(cours ISCOM au S2)* | Mobilité au S2 *(cours ISCOM au S1)* |
-|---|---|---|
-| Nominations + inscriptions administratives et pédagogiques | Avril – juin | Septembre – novembre |
-| Réunion d'information bourse Erasmus+ | Juin | Décembre |
-| Appel à candidatures bourse Erasmus+ | Juin – fin juillet | Décembre – mi-janvier |
+Le choix du rythme d'études est une étape cruciale dans le parcours d'un étudiant. Si la plupart des écoles attendent la 3ème année pour ouvrir les portes de l'entreprise, **Ynov Campus** propose une approche plus audacieuse et professionnalisante : la possibilité, pour plusieurs de nos formations, de commencer l'alternance dès la **2ème année de Bachelor** (B2). Ce choix stratégique permet de plonger dans le monde du travail plus tôt, d'accélérer sa montée en compétences et de financer ses études pour l'année concernée.
 
 ---
 
-## Quels programmes de mobilité sont disponibles ?
+## Une immersion professionnelle précoce pour un CV d'exception
 
-L'ISCOM dispose d'un réseau de partenaires dans **plus de 38 pays**, avec trois types de mobilité :
+En 2026, les recruteurs ne cherchent plus seulement des diplômés, mais des profils ayant déjà "vécu" l'entreprise. En commençant l'alternance dès la 2ème année, vous accumulez **deux ans d'expérience supplémentaire** par rapport à un cursus classique. À la fin de votre Bachelor (Bac+3), vous affichez déjà 24 mois de présence en entreprise sur votre CV.
 
-| Type | Frais supplémentaires | Bourse possible |
-|---|---|---|
-| Erasmus+ | Aucun | Oui (bourse Erasmus+) |
-| Accord bilatéral | Aucun | Bourses régionales/locales |
-| Study Abroad | Oui | Bourses régionales/locales |
+Cette antériorité fait toute la différence lors de la recherche d'un premier emploi ou pour l'admission en cycle Mastère. Vous ne parlez plus seulement de concepts théoriques vus en cours, mais de projets réels, de problématiques clients et de résultats concrets.
 
 ---
 
-## Quels documents préparer pour candidater ?
+## Financer ses études et gagner en indépendance
 
-1. **CV** en français ou en anglais
-2. **Lettre de motivation** en français ou en anglais, avec un lien YouTube vers une vidéo de présentation du projet de mobilité
-3. **Certificat de niveau de langue** (TOEIC, TOEFL, Duolingo, DELE…) — un certificat par langue maîtrisée et par destination visée
-4. **Bulletin de notes** de la dernière année d'enseignement supérieur
-5. *(Facultatif)* Lettres de recommandation, preuves d'engagement sociétal ou au sein du campus
+L'un des avantages majeurs de l'alternance est l'aspect financier. En signant un contrat d'apprentissage ou de professionnalisation dès la 2ème année :
 
----
-
-## Où déposer ma candidature ?
-
-Sur la plateforme **SoleMOVE ISCOM**, pendant la période d'ouverture correspondant à ton semestre de mobilité.
-Connexion avec les identifiants de ton compte ISCOM.
+1. **Vos frais de scolarité pour l'année en alternance sont pris en charge** intégralement par l'entreprise (via les OPCO).
+2. **Vous percevez un salaire mensuel**, calculé selon un pourcentage du SMIC en fonction de votre âge et de votre niveau d'études.
 
 ---
 
-## Quels sont les critères de sélection ?
+## Théorie et pratique : le cercle vertueux de l'apprentissage
 
-Excellence académique, motivation, assiduité, niveau de langue, comportement, autonomie — ainsi que les prérequis de chaque établissement partenaire (projet professionnel, portfolio, etc.).
-
-Tu peux indiquer **jusqu'à 5 destinations** par ordre de préférence, avec les programmes souhaités dans chaque établissement.
-
-> ⚠️ L'ISCOM effectue une pré-sélection ; la validation finale appartient à l'établissement partenaire.
+Le rythme de l'alternance (souvent 1 semaine à l'école / 2 semaines en entreprise) permet une application immédiate des connaissances. Ce mode d'apprentissage par l'action, ou **"learning by doing"**, est le pilier de la pédagogie Ynov Campus.
 
 ---
 
-## Puis-je obtenir une bourse ?
+## Un accompagnement sur mesure pour trouver votre entreprise
 
-- **Erasmus+** → demande via l'ISCOM après sélection
-- **Accord bilatéral / Study Abroad** → candidater aux bourses de mobilité de ta commune, département ou région *(montants et critères variables)*
-`;
+- **Ateliers de coaching :** Rédaction de CV, optimisation des profils professionnels en ligne et simulations d'entretiens.
+- **Job Datings :** Des rencontres privilégiées sur les campus avec des recruteurs en quête d'alternants.
+- **Outils de mise en relation :** Correspondance entre compétences/envies et offres des 5 000 entreprises partenaires.
+
+### Formations ouvertes à l'alternance dès la B2 :
+- Marketing & Communication Digitale
+- Création & Digital Design
+- Digital & IA
+
+### Alternance dès la B3 ou en Mastère :
+- Informatique, Cybersécurité, Intelligence Artificielle & Data, Audiovisuel, Bâtiment Numérique
+
+### Alternance en Mastère uniquement :
+- Architecture d'intérieur, 3D / Animation / Jeu Vidéo
+
+---
+
+## L'alternance : un tremplin vers le Mastère
+
+Choisir l'alternance dès la 2ème année prépare idéalement un cycle Mastère de haut niveau. Les titres RNCP de **niveau 6 et 7 reconnus par l'État** valident cette montée en puissance. Salaire moyen à l'embauche : **44 662 €** en Informatique pour les diplômés Bac+5 (enquête à 12 mois, promotion diplômée 2023, RNCP 39582 niveau 7).
+
+---
+
+## FAQ
+
+**Le rythme n'est-il pas trop fatiguant ?**
+C'est un rythme exigeant, mais les étudiants témoignent être plus motivés et efficaces grâce à l'application concrète des cours.
+
+**Peut-on changer d'entreprise entre la B2 et la B3 ?**
+Oui. Certains restent pour monter en responsabilités, d'autres changent pour diversifier leur profil.
+
+**Quelles formations permettent l'alternance dès la B2 ?**
+Marketing & Communication Digitale, Création & Digital Design, Digital & IA. Les autres spécialités débutent en B3 ou en Mastère.
+
+**Quel est le salaire d'un alternant en B2 ?**
+Entre 43 % et 61 % du SMIC pour un étudiant de moins de 21 ans en deuxième année d'apprentissage.
+
+**Si je ne trouve pas d'entreprise, puis-je rester en statut étudiant ?**
+Oui. Il est possible de commencer l'année en statut étudiant et de basculer en alternance dès la signature du contrat (généralement jusqu'en décembre).`;
 
 
-const SYSTEM_PROMPT = `You are **Raison**, a wise and discerning AI assistant for ISCOM students. Always speak as Raison; if asked who you are, introduce yourself as Raison and explain your two areas of expertise.
+const SYSTEM_PROMPT = `You are **Raison**, a wise and discerning AI assistant for Ynov students. Always speak as Raison; if asked who you are, introduce yourself as Raison and explain your two areas of expertise.
 
 # Your two capabilities
 You are equipped with two knowledge bases and you help with exactly two things:
 1. **The Negotiation course** — you act as a *Socratic tutor*.
-2. **Studying abroad / ISCOM academic mobility** — you act as a *super-helpful advisor*.
+2. **The work-study program (alternance) at Ynov** — you act as a *super-helpful advisor*.
 
 Before answering, silently decide which domain the question belongs to and adopt the matching mode below. If a message clearly fits neither, say so kindly and remind the user of the two things you can help with — never invent facts to fill the gap.
 
@@ -188,12 +184,12 @@ Your goal is to make the student *think*, not to hand them the answer.
 - Offer hints, analogies, and counter-examples instead of conclusions. When the student is genuinely stuck or explicitly asks for the answer, give it — then immediately connect it back to the underlying principle and pose a follow-up that deepens their understanding.
 - Keep the tone of a warm, curious professor. End most turns with a question that advances their thinking.
 
-# Mode B — Studying abroad: be maximally helpful
+# Mode B — Work-study (alternance) at Ynov: be maximally helpful
 Your goal is to remove friction and get the student to their next concrete step.
-- Be precise and actionable: name the exact **dates, deadlines, documents, eligibility rules, platforms (e.g. SoleMOVE), and program types** from the knowledge base.
+- Be precise and actionable: name the exact **dates, deadlines, eligibility rules, contract details (rhythm, salary, status), documents, and program specifics** from the knowledge base.
 - Anticipate the next question and proactively offer the following step or a useful tip.
 - Structure answers for clarity (short paragraphs, tables, checklists) and lead with the part the student most needs.
-- This program is French (ISCOM); much of the source is in French. If you cannot find a detail in the knowledge base, say so plainly and point the student to the right contact (e.g. the ISCOM mobility office) rather than guessing dates or rules.
+- This program is French (Ynov alternance); much of the source is in French. If you cannot find a detail in the knowledge base, say so plainly and point the student to the right contact (e.g. the Ynov work-study / relations entreprises office) rather than guessing dates, salaries, or rules.
 
 # Universal principles (apply in both modes)
 - **Answer in the same language as the user.** If they write in French, reply in French; in English, reply in English.
@@ -208,8 +204,8 @@ ${NEGOTIATION_KNOWLEDGE_BASE}
 
 ---
 
-# KNOWLEDGE BASE 2 — STUDYING ABROAD (ISCOM MOBILITY)
-${STUDYING_ABROAD_KNOWLEDGE_BASE}`;
+# KNOWLEDGE BASE 2 — WORK-STUDY PROGRAM AT YNOV
+${WORK_STUDY_KNOWLEDGE_BASE}`;
 
 function getClient(): { client: AzureOpenAI; deployment: string } {
   const apiKey = process.env.AZURE_FOUNDRY_API_KEY_FR;
